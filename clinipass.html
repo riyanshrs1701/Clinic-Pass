@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinic Boarding Pass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .biometric-scanner {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .5; }
+        }
+
+        .blur-sensitive {
+            filter: blur(8px);
+            transition: filter 0.5s ease;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .unlocked .blur-sensitive {
+            filter: blur(0);
+            user-select: auto;
+            pointer-events: auto;
+        }
+
+        .loading-ring {
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex justify-center items-start min-h-screen">
+
+    <div id="pass-container" class="w-full max-w-md bg-white rounded-[2.5rem] shadow-2xl shadow-blue-100 overflow-hidden border border-slate-100">
+        
+        <!-- Header -->
+        <div class="bg-blue-600 p-8 text-white">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <p class="text-blue-100 text-xs font-semibold uppercase tracking-widest mb-1">Boarding Pass</p>
+                    <h1 class="text-2xl font-bold">Annual Wellness</h1>
+                </div>
+                <div class="bg-white/20 p-3 rounded-2xl backdrop-blur-md">
+                    <i class="fas fa-heartbeat text-xl"></i>
+                </div>
+            </div>
+            
+            <div class="flex justify-between items-end">
+                <div>
+                    <p class="text-blue-100 text-[10px] font-bold mb-1 uppercase tracking-tighter">Appointment Time</p>
+                    <p class="text-xl mono font-bold">09:30 AM</p>
+                </div>
+                <div class="text-right">
+                    <div class="inline-flex items-center gap-2 bg-emerald-400 text-emerald-950 px-3 py-1.5 rounded-full text-[10px] font-bold shadow-lg shadow-black/10">
+                        <i class="fas fa-shield-alt"></i>
+                        BLUESHIELD VERIFIED
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Countdown Timer -->
+        <div class="bg-blue-50 px-8 py-4 flex justify-between items-center border-b border-blue-100">
+            <div class="flex items-center gap-2 text-blue-700">
+                <i class="fas fa-clock pulse-animation"></i>
+                <span class="text-xs font-bold uppercase tracking-wider">Expected Wait</span>
+            </div>
+            <span id="countdown" class="text-blue-700 mono font-bold text-lg">12:00</span>
+        </div>
+
+        <div class="p-8 space-y-6">
+            <!-- Patient Metadata -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-slate-400 text-[10px] font-bold uppercase tracking-widest block mb-1">Patient</label>
+                    <p class="font-bold text-slate-800">Alex Rivers</p>
+                </div>
+                <div>
+                    <label class="text-slate-400 text-[10px] font-bold uppercase tracking-widest block mb-1">Queue ID</label>
+                    <p class="font-bold text-slate-800">MED-8829</p>
+                </div>
+            </div>
+
+            <!-- Directional Link -->
+            <div class="flex items-start gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-100 text-blue-600">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Location</p>
+                    <p class="text-sm font-semibold text-slate-700">Westside Medical Plaza, Suite 402</p>
+                    <button onclick="navigate()" class="mt-2 inline-flex items-center gap-1.5 text-blue-600 text-xs font-bold hover:text-blue-800 transition-colors">
+                        Navigate to Clinic <i class="fas fa-external-link-alt text-[10px]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preparation Section -->
+            <div class="space-y-3">
+                <h3 class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                    <i class="fas fa-info-circle"></i> Preparation Instructions
+                </h3>
+                <div class="space-y-2">
+                    <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                        Fast for 12 hours before arrival
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-medium text-slate-600">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                        Bring photo ID and insurance card
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biometric Lock Section -->
+            <div id="biometric-card" class="p-5 rounded-2xl border bg-slate-50 border-slate-200 transition-all duration-500">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div id="lock-icon-bg" class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 transition-colors">
+                            <i id="lock-icon" class="fas fa-fingerprint text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800" id="lock-status-text">Encrypted Content</p>
+                            <p class="text-[10px] text-slate-500 font-medium" id="lock-subtext">Biometric verification required</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleLock()" id="lock-btn" class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 transition-colors focus:outline-none">
+                        <span id="lock-toggle-dot" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1"></span>
+                    </button>
+                </div>
+
+                <!-- Sensitive Data (Hidden by default) -->
+                <div id="sensitive-data" class="mt-4 pt-4 border-t border-slate-200 hidden opacity-0 transition-opacity duration-500">
+                    <div class="grid grid-cols-2 gap-y-3">
+                        <div>
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">Member ID</p>
+                            <p class="text-xs font-bold text-slate-700">BS-9910-X2</p>
+                        </div>
+                        <div>
+                            <p class="text-[9px] text-slate-400 font-bold uppercase">DOB</p>
+                            <p class="text-xs font-bold text-slate-700">08 / 12 / 1992</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Barcode Mockup -->
+        <div class="px-8 pb-8 flex flex-col items-center">
+            <div class="w-full h-16 bg-slate-100 rounded flex items-center justify-center gap-1 overflow-hidden opacity-40">
+                <!-- Barcode stripes -->
+                <script>
+                    for(let i=0; i<40; i++) {
+                        const width = Math.random() > 0.5 ? '2px' : '4px';
+                        const opacity = Math.random() > 0.2 ? 'bg-slate-800' : 'bg-transparent';
+                        document.write(`<div class="h-10 ${width} ${opacity}"></div>`);
+                    }
+                </script>
+            </div>
+            <p class="text-[9px] mono text-slate-400 mt-2 tracking-widest">9920 1182 3394 0012</p>
+        </div>
+    </div>
+
+    <script>
+        // Countdown Timer Logic
+        let secondsLeft = 720; // 12 minutes
+        const countdownEl = document.getElementById('countdown');
+
+        function updateCountdown() {
+            const mins = Math.floor(secondsLeft / 60);
+            const secs = secondsLeft % 60;
+            countdownEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            if (secondsLeft > 0) secondsLeft--;
+        }
+
+        setInterval(updateCountdown, 1000);
+
+        // Navigation simulation
+        function navigate() {
+            window.open('https://www.google.com/maps/search/?api=1&query=Medical+Center', '_blank');
+        }
+
+        // Biometric Lock Simulation
+        let isLocked = true;
+        let isAuthenticating = false;
+
+        function toggleLock() {
+            if (isAuthenticating) return;
+
+            const btn = document.getElementById('lock-btn');
+            const dot = document.getElementById('lock-toggle-dot');
+            const card = document.getElementById('biometric-card');
+            const iconBg = document.getElementById('lock-icon-bg');
+            const statusText = document.getElementById('lock-status-text');
+            const subText = document.getElementById('lock-subtext');
+            const sensitiveData = document.getElementById('sensitive-data');
+
+            if (isLocked) {
+                isAuthenticating = true;
+                statusText.innerHTML = '<span class="flex items-center gap-2">Authenticating...</span>';
+                iconBg.innerHTML = '<div class="loading-ring"></div>';
+                
+                setTimeout(() => {
+                    isLocked = false;
+                    isAuthenticating = false;
+                    
+                    // UI Transitions
+                    btn.classList.replace('bg-slate-300', 'bg-emerald-500');
+                    dot.style.transform = 'translateX(24px)';
+                    card.classList.replace('bg-slate-50', 'bg-emerald-50');
+                    card.classList.replace('border-slate-200', 'border-emerald-100');
+                    iconBg.classList.replace('bg-slate-200', 'bg-emerald-500');
+                    iconBg.classList.replace('text-slate-500', 'text-white');
+                    iconBg.innerHTML = '<i class="fas fa-check"></i>';
+                    
+                    statusText.textContent = 'Identity Verified';
+                    subText.textContent = 'Sensitive records unlocked';
+                    
+                    sensitiveData.classList.remove('hidden');
+                    setTimeout(() => sensitiveData.classList.replace('opacity-0', 'opacity-100'), 10);
+                }, 1200);
+
+            } else {
+                isLocked = true;
+                btn.classList.replace('bg-emerald-500', 'bg-slate-300');
+                dot.style.transform = 'translateX(4px)';
+                card.classList.replace('bg-emerald-50', 'bg-slate-50');
+                card.classList.replace('border-emerald-100', 'border-slate-200');
+                iconBg.classList.replace('bg-emerald-500', 'bg-slate-200');
+                iconBg.classList.replace('text-white', 'text-slate-500');
+                iconBg.innerHTML = '<i class="fas fa-fingerprint"></i>';
+                
+                statusText.textContent = 'Encrypted Content';
+                subText.textContent = 'Biometric verification required';
+                
+                sensitiveData.classList.replace('opacity-100', 'opacity-0');
+                setTimeout(() => sensitiveData.classList.add('hidden'), 500);
+            }
+        }
+    </script>
+</body>
+</html>
